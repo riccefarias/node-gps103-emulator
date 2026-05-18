@@ -35,4 +35,7 @@ logs/
 .cache/
 
 # Arquivos específicos do projeto
-dashboard/data/*.json 
+dashboard/data/*.json
+
+# Binário compilado do stress test em Go
+go/gps103-stress 

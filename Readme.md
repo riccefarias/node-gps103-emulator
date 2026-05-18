@@ -60,6 +60,43 @@ src/
 - `**I`: Desliga o motor
 - `**E`: Liga o motor
 
+## Stress Test em Go
+
+O diretório `go/` contém um stress tool escrito em Go, pensado para simular de
+10 mil a 100 mil dispositivos num **único processo**. Em vez de um processo
+Node por emulador (caro em RAM), cada dispositivo é uma goroutine que mantém
+uma conexão TCP própria.
+
+### Como funciona
+
+- Gera um **pool compartilhado de rotas** via Valhalla no boot (poucas
+  requisições, em vez de uma por dispositivo).
+- Cada dispositivo escolhe uma rota do pool e recebe um pequeno deslocamento
+  aleatório, para os pontos não ficarem empilhados.
+- Imprime estatísticas agregadas no terminal (conectados, msgs/s, erros).
+- Eleva automaticamente o limite de file descriptors (`RLIMIT_NOFILE`).
+
+### Uso
+
+```bash
+cd go
+go build -o gps103-stress .
+
+# 50 mil dispositivos contra o servidor alvo
+./gps103-stress -host 37.27.17.12 -port 5001 -n 50000
+```
+
+Flags principais (veja `-h` para todas):
+
+- `-n`: número de dispositivos simulados
+- `-host` / `-port`: servidor GPS103 alvo
+- `-rate`: conexões por segundo no ramp-up
+- `-routes`: tamanho do pool de rotas
+- `-interval`: intervalo base entre posições, em segundos
+
+> Para 100k dispositivos, garanta um hard limit de file descriptors
+> suficiente (ex.: `ulimit -Hn 200000`).
+
 ## Licença
 
 ISC
